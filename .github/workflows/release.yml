@@ -1,0 +1,50 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version: stable
+      - name: Test
+        run: go test -count=1 ./...
+      - name: Build binaries
+        env:
+          VERSION: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          for target in linux/amd64 linux/arm64 darwin/amd64 darwin/arm64 windows/amd64 windows/arm64; do
+            os="${target%/*}"
+            arch="${target#*/}"
+            ext=""
+            if [ "$os" = "windows" ]; then ext=".exe"; fi
+            out="dist/pve-audit_${VERSION}_${os}_${arch}${ext}"
+            CGO_ENABLED=0 GOOS="$os" GOARCH="$arch" \
+              go build -trimpath -ldflags "-s -w -X github.com/thanhan92f1/pve-audit/internal/cli.Version=${VERSION}" -o "$out" ./cmd/pve-audit
+          done
+          cd dist
+          sha256sum * > SHA256SUMS
+          cat SHA256SUMS
+      - name: Smoke test linux/amd64 binary
+        run: |
+          out=$(./dist/pve-audit_${{ github.ref_name }}_linux_amd64 version)
+          echo "$out"
+          test "$out" = "pve-audit ${{ github.ref_name }}"
+          ./dist/pve-audit_${{ github.ref_name }}_linux_amd64 checks
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ github.ref_name }}
+        run: |
+          notes=$(awk -v v="${VERSION#v}" '$0 ~ "^## \\[" v "\\]" {p=1; next} /^(## )?\[/ {p=0} p' CHANGELOG.md)
+          gh release create "$VERSION" dist/* --title "$VERSION" --notes "${notes:-Release $VERSION}" --verify-tag
