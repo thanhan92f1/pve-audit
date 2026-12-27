@@ -5,7 +5,8 @@ clusters. It asks the public REST API, runs a configurable set of small
 checks and prints one report as a table, JSON, Markdown or Prometheus
 textfile metrics, with an exit code you can use in CI or cron.
 
-> **Status:** under construction, no release yet.
+> **Status:** early (v0.1.x). The checks and options may still change before
+> v1.0; breaking changes are listed in the [changelog](CHANGELOG.md).
 
 ## Why
 
@@ -43,6 +44,26 @@ pve-audit does it with one API token and no agent on the nodes.
 Run `pve-audit checks` for the list built into your binary. Every check is
 one file under [`internal/checks`](internal/checks) and registers itself in a
 small registry, so adding one does not touch the others.
+
+## Install
+
+Download a binary for Linux, macOS or Windows from the
+[releases page](https://github.com/thanhan92f1/pve-audit/releases) and
+verify it against `SHA256SUMS`:
+
+```sh
+sha256sum -c SHA256SUMS --ignore-missing
+install -m 0755 pve-audit_v0.1.0_linux_amd64 /usr/local/bin/pve-audit
+```
+
+Or build from source with Go 1.22 or newer:
+
+```sh
+go install github.com/thanhan92f1/pve-audit/cmd/pve-audit@latest
+```
+
+pve-audit is a single static binary. It does not need to run on a Proxmox
+node; any machine that can reach port 8006 works.
 
 ## Quick start
 
@@ -116,6 +137,31 @@ reads a partial file. Metrics:
 Example alert: `sum(pve_audit_findings{severity="critical"}) > 0`, and
 `time() - pve_audit_last_run_timestamp_seconds > 7200` to notice a broken
 cron job.
+
+## Scheduling
+
+A systemd timer or cron entry is enough, for example daily at 07:00:
+
+```ini
+# /etc/systemd/system/pve-audit.service
+[Service]
+Type=oneshot
+User=pve-audit
+ExecStart=/usr/local/bin/pve-audit -c /etc/pve-audit/config.yaml -format prometheus -o /var/lib/prometheus/node-exporter/pve_audit.prom -fail-on never
+```
+
+```ini
+# /etc/systemd/system/pve-audit.timer
+[Timer]
+OnCalendar=*-*-* 07:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+```
+
+Use `-format markdown` to paste a report into a ticket, or `-format json`
+with `jq` for your own processing.
 
 ## Limitations
 
