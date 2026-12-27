@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-27
+
 ### Added
 
 - Read-only Proxmox VE API client with API token authentication, custom CA,
@@ -20,3 +22,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `repositories` and `certificates`; node-level checks skip offline nodes.
 - Optional Proxmox Backup Server support (`pbs:` section) with the checks
   `pbs-backup-age` and `pbs-verify`.
+- Release binaries for Linux, macOS (amd64, arm64) and Windows (amd64,
+  arm64) with SHA256SUMS.
+
+[Unreleased]: https://github.com/thanhan92f1/pve-audit/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/thanhan92f1/pve-audit/releases/tag/v0.1.0
