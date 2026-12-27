@@ -1,0 +1,19 @@
+{
+  "digest": "3c0f2a1b",
+  "files": [
+    {"path": "/etc/apt/sources.list", "file-type": "list", "repositories": []},
+    {"path": "/etc/apt/sources.list.d/pve-enterprise.list", "file-type": "list", "repositories": []}
+  ],
+  "errors": [
+    {"path": "/etc/apt/sources.list.d/broken.list", "error": "malformed entry on line 1"}
+  ],
+  "infos": [
+    {"path": "/etc/apt/sources.list", "index": 0, "kind": "origin", "message": "Debian"},
+    {"path": "/etc/apt/sources.list.d/pve-enterprise.list", "index": "0", "kind": "origin", "message": "Proxmox"}
+  ],
+  "standard-repos": [
+    {"handle": "enterprise", "name": "Enterprise", "status": 1},
+    {"handle": "no-subscription", "name": "No-Subscription"},
+    {"handle": "test", "name": "Test"}
+  ]
+}

@@ -10,11 +10,15 @@ import (
 	"gopkg.in/yaml.v3"
 
 	"github.com/thanhan92f1/pve-audit/internal/apiclient"
+	"github.com/thanhan92f1/pve-audit/internal/pbs"
 	"github.com/thanhan92f1/pve-audit/internal/pve"
 	"github.com/thanhan92f1/pve-audit/internal/pvetest"
 )
 
-const testAuth = "PVEAPIToken=audit@pve!ci=s3cr3t"
+const (
+	testAuth    = "PVEAPIToken=audit@pve!ci=s3cr3t"
+	testPBSAuth = "PBSAPIToken=audit@pbs!ci:s3cr3t"
+)
 
 // fixedNow is 2026-01-15T12:00:00Z; fixture timestamps are relative to it.
 var fixedNow = time.Unix(1768478400, 0).UTC()
@@ -25,20 +29,34 @@ func fixture(name string) string { return filepath.Join("testdata", name) }
 func newFixtureServer(t *testing.T) *pvetest.Server {
 	t.Helper()
 	srv := pvetest.New(t, testAuth)
-	srv.HandleFile("/cluster/resources", fixture("cluster_resources.json"))
-	srv.HandleFile("/cluster/backup-info/not-backed-up", fixture("not_backed_up.json"))
-	srv.HandleFile("/cluster/ha/resources", fixture("ha_resources.json"))
-	srv.HandleFile("/nodes/pve1/storage/pbs-main/content?content=backup", fixture("backups_pve1_pbs-main.json"))
-	srv.HandleFile("/nodes/pve1/storage/local/content?content=backup", fixture("backups_pve1_local.json"))
-	srv.HandleFile("/nodes/pve2/storage/local/content?content=backup", fixture("backups_pve2_local.json"))
-	for _, g := range []struct{ node, kind, id string }{
-		{"pve1", "qemu", "100"}, {"pve1", "qemu", "101"}, {"pve2", "qemu", "102"}, {"pve2", "lxc", "200"},
-	} {
-		base := "/nodes/" + g.node + "/" + g.kind + "/" + g.id
-		srv.HandleFile(base+"/config", fixture("config_"+g.kind+"_"+g.id+".json"))
-		srv.HandleFile(base+"/snapshot", fixture("snapshots_"+g.kind+"_"+g.id+".json"))
-	}
+	srv.HandleManifest(fixture("routes.txt"))
 	return srv
+}
+
+// newPBSFixtureServer serves the Proxmox Backup Server fixture set.
+func newPBSFixtureServer(t *testing.T) *pvetest.Server {
+	t.Helper()
+	srv := pvetest.New(t, testPBSAuth)
+	srv.HandleManifest(fixture("pbs_routes.txt"))
+	return srv
+}
+
+// withPBS attaches a PBS client for srv to env.
+func withPBS(t *testing.T, env *Env, srv *pvetest.Server, stores ...string) *Env {
+	t.Helper()
+	api, err := apiclient.New(apiclient.Options{
+		BaseURL:   srv.URL,
+		Scheme:    "PBSAPIToken",
+		TokenID:   "audit@pbs!ci",
+		Separator: ":",
+		Secret:    "s3cr3t",
+		TLS:       apiclient.TLSOptions{Fingerprint: srv.Fingerprint()},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	env.PBS = &PBSTarget{Client: pbs.New(api), Datastores: stores}
+	return env
 }
 
 func newTestEnv(t *testing.T, srv *pvetest.Server) *Env {

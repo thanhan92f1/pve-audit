@@ -1,0 +1,5 @@
+[
+  {"Package": "pve-manager", "Title": "Proxmox Virtual Environment Management Tools", "Origin": "Proxmox", "Version": "8.3.2", "OldVersion": "8.3.0", "Priority": "optional", "Section": "admin", "Arch": "all"},
+  {"Package": "libssl3", "Title": "Secure Sockets Layer toolkit - shared libraries", "Origin": "Debian", "Version": "3.0.15-1~deb12u1", "OldVersion": "3.0.14-1~deb12u2", "Priority": "optional", "Section": "libs", "Arch": "amd64"},
+  {"Package": "openssh-server", "Title": "secure shell (SSH) server", "Origin": "Debian", "Version": "1:9.2p1-2+deb12u4", "OldVersion": "1:9.2p1-2+deb12u3", "Priority": "optional", "Section": "net", "Arch": "amd64"}
+]

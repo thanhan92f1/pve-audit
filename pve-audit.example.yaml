@@ -45,3 +45,36 @@ checks:
     require: any
     only_tags: [prod]
     severity: warning
+  node-status:
+    severity: critical
+  storage-usage:
+    warn_percent: 80
+    critical_percent: 90
+    ignore: [cdrom-iso]
+  pending-updates:
+    warn_count: 1
+    critical_count: 50
+    critical_packages: ['^openssl$', '^libssl3$', '^openssh-server$']
+  repositories:
+    # ignore_messages: ['no-subscription repository']
+    severity: warning
+  certificates:
+    warn_before: 30d
+    critical_before: 7d
+  pbs-backup-age:
+    warn_after: 36h
+    critical_after: 7d
+  pbs-verify:
+    max_age: 30d
+    grace: 36h
+
+# Optional: query Proxmox Backup Server directly. The PBS checks are skipped
+# when this section is absent. Secret: token_secret_file or
+# PBS_AUDIT_TOKEN_SECRET. Grant the token DatastoreAudit on /datastore.
+# pbs:
+#   url: https://pbs.example.com:8007
+#   token_id: audit@pbs!readonly
+#   token_secret_file: /etc/pve-audit/pbs-token
+#   fingerprint: "..."
+#   datastores: [main, offsite]
+#   namespace: ""

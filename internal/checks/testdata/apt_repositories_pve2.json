@@ -1,0 +1,13 @@
+{
+  "digest": "9a8b7c6d",
+  "files": [],
+  "errors": [],
+  "infos": [
+    {"path": "/etc/apt/sources.list.d/pve-no-subscription.list", "index": 0, "kind": "warning", "property": "Components", "message": "The no-subscription repository is not recommended for production use!"},
+    {"path": "/etc/apt/sources.list.d/pve-no-subscription.list", "index": 0, "kind": "origin", "message": "Proxmox"}
+  ],
+  "standard-repos": [
+    {"handle": "enterprise", "name": "Enterprise", "status": 0},
+    {"handle": "no-subscription", "name": "No-Subscription", "status": 1}
+  ]
+}

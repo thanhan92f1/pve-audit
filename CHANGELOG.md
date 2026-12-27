@@ -16,3 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `snapshot-age`, `guest-agent`, `disk-options` and `ha-protection`.
 - Table, JSON, Markdown and Prometheus textfile output; atomic `-o` writes.
 - Exit codes by severity with a configurable `fail_on` threshold.
+- Node checks `node-status`, `storage-usage`, `pending-updates`,
+  `repositories` and `certificates`; node-level checks skip offline nodes.
+- Optional Proxmox Backup Server support (`pbs:` section) with the checks
+  `pbs-backup-age` and `pbs-verify`.

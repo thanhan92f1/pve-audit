@@ -1,0 +1,4 @@
+[
+  {"filename": "pve-ssl.pem", "subject": "/CN=pve2.example.com", "notbefore": 1736683200, "notafter": "1768219200", "fingerprint": "11:22"},
+  {"filename": "broken.pem", "subject": "", "fingerprint": ""}
+]

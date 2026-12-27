@@ -20,13 +20,7 @@ func fixture(name string) string { return filepath.Join("..", "checks", "testdat
 func fixtureServer(t *testing.T) *pvetest.Server {
 	t.Helper()
 	srv := pvetest.New(t, testAuth)
-	srv.HandleFile("/cluster/resources", fixture("cluster_resources.json"))
-	srv.HandleFile("/nodes/pve1/storage/pbs-main/content?content=backup", fixture("backups_pve1_pbs-main.json"))
-	srv.HandleFile("/nodes/pve1/storage/local/content?content=backup", fixture("backups_pve1_local.json"))
-	srv.HandleFile("/nodes/pve2/storage/local/content?content=backup", fixture("backups_pve2_local.json"))
-	srv.HandleFile("/nodes/pve1/qemu/100/config", fixture("config_qemu_100.json"))
-	srv.HandleFile("/nodes/pve1/qemu/101/config", fixture("config_qemu_101.json"))
-	srv.HandleFile("/nodes/pve2/qemu/102/config", fixture("config_qemu_102.json"))
+	srv.HandleManifest(fixture("routes.txt"))
 	return srv
 }
 
@@ -188,7 +182,9 @@ func TestChecksVersionValidate(t *testing.T) {
 	if code != 0 {
 		t.Fatalf("checks exit %d", code)
 	}
-	for _, id := range []string{"backup-age", "backup-coverage", "snapshot-age", "guest-agent", "disk-options", "ha-protection"} {
+	for _, id := range []string{"backup-age", "backup-coverage", "snapshot-age", "guest-agent", "disk-options",
+		"ha-protection", "node-status", "storage-usage", "pending-updates", "repositories", "certificates",
+		"pbs-backup-age", "pbs-verify"} {
 		if !strings.Contains(out, id) {
 			t.Errorf("checks output lacks %s", id)
 		}
@@ -217,5 +213,62 @@ func TestExampleConfigIsValid(t *testing.T) {
 	}
 	if _, err := checks.Configure(checks.Settings{Options: cfg.Checks, PBSConfigured: cfg.PBS != nil}); err != nil {
 		t.Fatal(err)
+	}
+}
+
+func TestFullRunWithPBS(t *testing.T) {
+	srv := fixtureServer(t)
+	pbsSrv := pvetest.New(t, "PBSAPIToken=audit@pbs!ci:pbs-s3cr3t")
+	pbsSrv.HandleManifest(fixture("pbs_routes.txt"))
+	cfg := writeConfig(t, baseConfig(srv)+
+		"pbs:\n  url: "+pbsSrv.URL+"\n  token_id: audit@pbs!ci\n  fingerprint: "+pbsSrv.Fingerprint()+"\n  datastores: [main, offsite]\n")
+	vars := map[string]string{"PVE_AUDIT_TOKEN_SECRET": "s3cr3t", "PBS_AUDIT_TOKEN_SECRET": "pbs-s3cr3t"}
+	code, out, errOut := run(t, env(vars), "-c", cfg, "-format", "json")
+	if code != 2 {
+		t.Fatalf("exit %d, want 2; stderr: %s\n%s", code, errOut, out)
+	}
+	var rep struct {
+		Summary struct {
+			Checks       int `json:"checks"`
+			FailedChecks int `json:"failed_checks"`
+		} `json:"summary"`
+		Checks []struct {
+			ID    string `json:"id"`
+			Error string `json:"error"`
+		} `json:"checks"`
+	}
+	if err := json.Unmarshal([]byte(out), &rep); err != nil {
+		t.Fatal(err)
+	}
+	if rep.Summary.FailedChecks != 0 {
+		t.Fatalf("checks failed: %+v", rep.Checks)
+	}
+	got := map[string]bool{}
+	for _, c := range rep.Checks {
+		got[c.ID] = true
+	}
+	for _, id := range []string{"pbs-backup-age", "pbs-verify", "certificates", "repositories", "storage-usage", "node-status"} {
+		if !got[id] {
+			t.Errorf("check %s did not run", id)
+		}
+	}
+	if rep.Summary.Checks != 13 {
+		t.Errorf("ran %d checks, want 13", rep.Summary.Checks)
+	}
+
+	// Markdown and table renderings of the same run must work too.
+	for _, format := range []string{"markdown", "table", "prometheus"} {
+		if code, _, errOut := run(t, env(vars), "-c", cfg, "-format", format); code != 2 {
+			t.Errorf("%s: exit %d: %s", format, code, errOut)
+		}
+	}
+}
+
+func TestPBSSecretMissing(t *testing.T) {
+	srv := fixtureServer(t)
+	cfg := writeConfig(t, baseConfig(srv)+"pbs:\n  url: https://pbs.example.com:8007\n  token_id: audit@pbs!ci\n  datastores: [main]\n")
+	code, _, errOut := run(t, env(map[string]string{"PVE_AUDIT_TOKEN_SECRET": "s3cr3t"}), "-c", cfg)
+	if code != 3 || !strings.Contains(errOut, "PBS_AUDIT_TOKEN_SECRET") {
+		t.Fatalf("exit %d, stderr %q", code, errOut)
 	}
 }

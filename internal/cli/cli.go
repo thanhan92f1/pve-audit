@@ -18,6 +18,7 @@ import (
 	"github.com/thanhan92f1/pve-audit/internal/apiclient"
 	"github.com/thanhan92f1/pve-audit/internal/checks"
 	"github.com/thanhan92f1/pve-audit/internal/config"
+	"github.com/thanhan92f1/pve-audit/internal/pbs"
 	"github.com/thanhan92f1/pve-audit/internal/pve"
 	"github.com/thanhan92f1/pve-audit/internal/report"
 )
@@ -184,6 +185,13 @@ func prepare(f *runFlags, stderr io.Writer, getenv func(string) string) (*setup,
 	env := &checks.Env{
 		PVE:     pve.New(pveAPI),
 		Exclude: buildExclude(cfg.Exclude),
+	}
+	if cfg.PBS != nil {
+		pbsAPI, err := newAPI(cfg.PBS.Endpoint, "PBSAPIToken", ":", config.DefaultPBSSecretEnv, stderr, getenv)
+		if err != nil {
+			return nil, fmt.Errorf("pbs: %w", err)
+		}
+		env.PBS = &checks.PBSTarget{Client: pbs.New(pbsAPI), Datastores: cfg.PBS.Datastores, Namespace: cfg.PBS.Namespace}
 	}
 	return &setup{plan: plan, failOn: failOn, env: env}, nil
 }

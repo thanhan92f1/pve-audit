@@ -1,0 +1,7 @@
+[
+  {"backup-type": "vm", "backup-id": "100", "last-backup": 1768435200, "backup-count": 14, "owner": "pve@pbs!cluster", "files": ["drive-scsi0.img.fidx", "index.json.blob"]},
+  {"backup-type": "vm", "backup-id": "101", "last-backup": 1768219200, "backup-count": 9, "owner": "pve@pbs!cluster"},
+  {"backup-type": "ct", "backup-id": "200", "last-backup": 1768392000, "backup-count": 30, "owner": "pve@pbs!cluster"},
+  {"backup-type": "vm", "backup-id": "555", "last-backup": 1760000000, "backup-count": 1, "owner": "other@pbs"},
+  {"backup-type": "host", "backup-id": "pve1", "last-backup": 1768392000, "backup-count": 3, "owner": "root@pam"}
+]

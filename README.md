@@ -32,6 +32,13 @@ pve-audit does it with one API token and no agent on the nodes.
 | `guest-agent` | on | VMs without the QEMU guest agent enabled |
 | `disk-options` | on | VM disks without `discard=on` / `iothread=1`, optionally limited to SSD storages |
 | `ha-protection` | on (info) | guests that are neither HA-managed nor protected |
+| `node-status` | on | nodes that are not online (node checks skip them) |
+| `storage-usage` | on | storages above `warn_percent` / `critical_percent`, or not available; shared storages counted once |
+| `pending-updates` | on | nodes with pending package updates; `critical_packages` regexes escalate |
+| `repositories` | on | APT repository warnings from Proxmox (no-subscription, test repo, parse errors) and the enterprise repo without a subscription |
+| `certificates` | on | node certificates that are expired or expire within `warn_before` / `critical_before` |
+| `pbs-backup-age` | with `pbs:` | newest backup group snapshot per guest on Proxmox Backup Server, across datastores |
+| `pbs-verify` | with `pbs:` | latest PBS snapshot per guest that failed verification, was never verified (after `grace`), or was verified longer ago than `max_age` |
 
 Run `pve-audit checks` for the list built into your binary. Every check is
 one file under [`internal/checks`](internal/checks) and registers itself in a
@@ -78,6 +85,53 @@ pve-audit version          print the version
 Exit status: `0` no findings at or above `fail_on`, `1` warning, `2`
 critical, `3` error (bad configuration, API unreachable, or any check
 failed so the audit is incomplete).
+
+## Proxmox Backup Server
+
+`backup-age` already sees PBS backups through the PBS storage configured in
+Proxmox VE. If you also want to know whether those snapshots were
+**verified**, or want to look at datastores that are not attached to the
+cluster (an offsite sync target), add a `pbs:` section with its own
+read-only token (role `DatastoreAudit`). The PBS token header uses the
+`PBSAPIToken=user@realm!name:secret` form; the secret comes from
+`token_secret_file` or `PBS_AUDIT_TOKEN_SECRET`.
+
+## Prometheus
+
+```sh
+pve-audit -c /etc/pve-audit/config.yaml -format prometheus \
+  -o /var/lib/prometheus/node-exporter/pve_audit.prom -fail-on never
+```
+
+The file is written atomically, so node_exporter's textfile collector never
+reads a partial file. Metrics:
+
+| Metric | Labels | Meaning |
+| --- | --- | --- |
+| `pve_audit_findings` | `check`, `severity` | findings per check and severity (zeros included) |
+| `pve_audit_check_success` | `check` | 1 if the check completed, 0 if it failed |
+| `pve_audit_target_findings` | `check`, `node`, `target`, `severity` | findings per guest/node/storage |
+| `pve_audit_last_run_timestamp_seconds` | | when the audit finished |
+
+Example alert: `sum(pve_audit_findings{severity="critical"}) > 0`, and
+`time() - pve_audit_last_run_timestamp_seconds > 7200` to notice a broken
+cron job.
+
+## Limitations
+
+* Backup age is taken from the backup volumes visible on Proxmox VE backup
+  storages (`ctime`) or PBS groups; backups stored elsewhere are invisible.
+* `pending-updates` reflects the node's last `apt update` (the daily
+  `pve-daily-update` job); pve-audit never refreshes the package index.
+* The API cannot tell whether a storage is SSD backed. Limit
+  `disk-options` to your SSD storages with `storages:`.
+* `backup-coverage` relies on `/cluster/backup-info/not-backed-up`, which
+  only knows about scheduled backup jobs of this cluster.
+* Checks run sequentially and issue one request per guest for configs and
+  snapshots; on very large clusters a run can take a while.
+* Tested against hand-written fixtures that follow the public API
+  documentation, not against every Proxmox release. Please report response
+  shapes that differ.
 
 ## Security
 

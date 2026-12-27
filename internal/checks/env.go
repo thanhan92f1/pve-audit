@@ -6,6 +6,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/thanhan92f1/pve-audit/internal/pbs"
 	"github.com/thanhan92f1/pve-audit/internal/pve"
 )
 
@@ -17,10 +18,18 @@ type Exclude struct {
 	Templates bool
 }
 
+// PBSTarget is the optional Proxmox Backup Server configuration.
+type PBSTarget struct {
+	Client     *pbs.Client
+	Datastores []string
+	Namespace  string
+}
+
 // Env gives checks access to the APIs. Results that several checks need
 // (cluster resources, guest configs) are fetched once per run and cached.
 type Env struct {
 	PVE     *pve.Client
+	PBS     *PBSTarget
 	Exclude Exclude
 	// Now returns the current time; tests replace it.
 	Now func() time.Time
@@ -127,4 +136,20 @@ func (e *Env) GuestConfig(ctx context.Context, g pve.Resource) (pve.Config, erro
 	e.configs[key] = cfg
 	e.mu.Unlock()
 	return cfg, nil
+}
+
+// OnlineNodes returns the nodes that are not excluded and report status
+// "online". Node-level API calls to offline nodes would only time out.
+func (e *Env) OnlineNodes(ctx context.Context) ([]pve.Resource, error) {
+	nodes, err := e.Nodes(ctx)
+	if err != nil {
+		return nil, err
+	}
+	var out []pve.Resource
+	for _, n := range nodes {
+		if n.Status == "online" {
+			out = append(out, n)
+		}
+	}
+	return out, nil
 }
