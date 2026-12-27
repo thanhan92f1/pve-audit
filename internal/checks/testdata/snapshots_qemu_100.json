@@ -1,0 +1,4 @@
+[
+  {"name": "pre-upgrade", "snaptime": 1765022400, "description": "before kernel update", "vmstate": 0},
+  {"name": "current", "parent": "pre-upgrade", "description": "You are here!", "running": 1}
+]

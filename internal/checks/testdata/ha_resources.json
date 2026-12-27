@@ -1,0 +1,4 @@
+[
+  {"sid": "vm:101", "state": "started", "group": "prod-group", "type": "vm", "max_restart": 1},
+  {"sid": "ct:200", "state": "ignored", "type": "ct"}
+]

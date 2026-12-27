@@ -1,0 +1,4 @@
+[
+  {"volid": "local:backup/vzdump-qemu-101-2026_01_05-12_00_00.vma.zst", "vmid": 101, "ctime": 1767614400, "format": "vma.zst", "size": 21474836480, "content": "backup"},
+  {"volid": "local:backup/vzdump-lxc-201-2025_10_01-02_00_00.tar.zst", "vmid": 201, "ctime": 1759284000, "format": "tar.zst", "size": 1073741824, "content": "backup"}
+]

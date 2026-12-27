@@ -1,0 +1,47 @@
+# Example pve-audit configuration. Copy to pve-audit.yaml (or pass -c FILE).
+# The token secret is never stored here: use token_secret_file or the
+# PVE_AUDIT_TOKEN_SECRET environment variable.
+
+server:
+  url: https://pve.example.com:8006
+  # Create with: pveum user token add audit@pve readonly --privsep 0
+  # and grant the PVEAuditor role on / to audit@pve.
+  token_id: audit@pve!readonly
+  token_secret_file: /etc/pve-audit/token
+  # Pin the node certificate (Datacenter -> node -> System -> Certificates),
+  # or trust the cluster CA with ca_file: /etc/pve/pve-root-ca.pem
+  fingerprint: "AB:CD:EF:01:23:45:67:89:AB:CD:EF:01:23:45:67:89:AB:CD:EF:01:23:45:67:89:AB:CD:EF:01:23:45:67:89"
+  timeout: 30s
+
+exclude:
+  vmids: [9000]
+  tags: [no-audit]
+  nodes: []
+  templates: true
+
+# Lowest severity that makes the exit code non-zero: info, warning, critical, never.
+fail_on: warning
+
+checks:
+  backup-age:
+    warn_after: 36h
+    critical_after: 7d
+    # storages: [pbs-main]
+  backup-coverage:
+    severity: warning
+  snapshot-age:
+    warn_after: 7d
+    critical_after: 30d
+    max_count: 5
+    ignore_names: ['^autodaily', '^auto-']
+  guest-agent:
+    running_only: false
+  disk-options:
+    # Only disks on SSD/NVMe backed storages need discard/iothread.
+    storages: [local-lvm, ceph-nvme]
+    require_discard: true
+    require_iothread: true
+  ha-protection:
+    require: any
+    only_tags: [prod]
+    severity: warning

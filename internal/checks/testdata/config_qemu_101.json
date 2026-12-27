@@ -1,0 +1,1 @@
+{"name": "db01", "agent": "enabled=0,fstrim_cloned_disks=1", "scsihw": "virtio-scsi-pci", "scsi0": "local-lvm:vm-101-disk-0,size=64G", "virtio1": "local-lvm:vm-101-disk-1,discard=on,size=100G", "sata0": "nfs-iso:101/vm-101-disk-2.qcow2,size=8G", "unused0": "local-lvm:vm-101-disk-9", "cores": 8, "digest": "0c9e7a41"}

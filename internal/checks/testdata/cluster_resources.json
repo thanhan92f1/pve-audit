@@ -1,0 +1,19 @@
+[
+  {"id": "node/pve1", "type": "node", "node": "pve1", "status": "online", "maxcpu": 16, "maxmem": 68719476736, "uptime": 864000},
+  {"id": "node/pve2", "type": "node", "node": "pve2", "status": "online", "maxcpu": 16, "maxmem": 68719476736, "uptime": 432000},
+  {"id": "node/pve3", "type": "node", "node": "pve3", "status": "offline"},
+  {"id": "qemu/100", "type": "qemu", "vmid": 100, "name": "web01", "node": "pve1", "status": "running", "template": 0, "tags": "prod;web", "maxdisk": 34359738368},
+  {"id": "qemu/101", "type": "qemu", "vmid": 101, "name": "db01", "node": "pve1", "status": "running", "tags": "prod", "hastate": "started"},
+  {"id": "qemu/102", "type": "qemu", "vmid": 102, "name": "scratch", "node": "pve2", "status": "stopped"},
+  {"id": "qemu/9000", "type": "qemu", "vmid": 9000, "name": "tmpl-debian", "node": "pve2", "status": "stopped", "template": 1},
+  {"id": "lxc/200", "type": "lxc", "vmid": 200, "name": "dns01", "node": "pve2", "status": "running", "tags": "prod"},
+  {"id": "lxc/201", "type": "lxc", "vmid": "201", "name": "legacy", "node": "pve1", "status": "stopped", "tags": "no-audit"},
+  {"id": "storage/pve1/pbs-main", "type": "storage", "storage": "pbs-main", "node": "pve1", "status": "available", "plugintype": "pbs", "content": "backup", "shared": 1, "disk": 300000000000, "maxdisk": 1000000000000},
+  {"id": "storage/pve1/local", "type": "storage", "storage": "local", "node": "pve1", "status": "available", "plugintype": "dir", "content": "iso,vztmpl,backup", "shared": 0, "disk": 50000000000, "maxdisk": 100000000000},
+  {"id": "storage/pve1/local-lvm", "type": "storage", "storage": "local-lvm", "node": "pve1", "status": "available", "plugintype": "lvmthin", "content": "images,rootdir", "shared": 0, "disk": 85000000000, "maxdisk": 100000000000},
+  {"id": "storage/pve1/nfs-iso", "type": "storage", "storage": "nfs-iso", "node": "pve1", "status": "unknown", "plugintype": "nfs", "content": "iso,images", "shared": 1},
+  {"id": "storage/pve2/pbs-main", "type": "storage", "storage": "pbs-main", "node": "pve2", "status": "available", "plugintype": "pbs", "content": "backup", "shared": 1, "disk": 300000000000, "maxdisk": 1000000000000},
+  {"id": "storage/pve2/local", "type": "storage", "storage": "local", "node": "pve2", "status": "available", "plugintype": "dir", "content": "iso,vztmpl,backup", "shared": 0, "disk": 10000000000, "maxdisk": 100000000000},
+  {"id": "storage/pve2/local-lvm", "type": "storage", "storage": "local-lvm", "node": "pve2", "status": "available", "plugintype": "lvmthin", "content": "images,rootdir", "shared": 0, "disk": "95000000000", "maxdisk": "100000000000"},
+  {"id": "storage/pve2/nfs-iso", "type": "storage", "storage": "nfs-iso", "node": "pve2", "status": "unknown", "plugintype": "nfs", "content": "iso,images", "shared": 1}
+]
