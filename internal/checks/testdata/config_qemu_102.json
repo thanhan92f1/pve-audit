@@ -1,0 +1,1 @@
+{"name": "scratch", "scsihw": "virtio-scsi-single", "scsi0": "local-lvm:vm-102-disk-0,discard=on,iothread=1,size=16G", "ide0": "local:iso/debian-12.iso,media=cdrom,size=628M", "digest": "a81f0e55"}

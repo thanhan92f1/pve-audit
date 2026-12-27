@@ -1,0 +1,1 @@
+{"hostname": "dns01", "protection": 0, "rootfs": "local-lvm:subvol-200-disk-0,size=8G", "cores": 2, "digest": "77b4c0de"}

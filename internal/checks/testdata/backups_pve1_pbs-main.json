@@ -1,0 +1,6 @@
+[
+  {"volid": "pbs-main:backup/vm/100/2026-01-15T00:00:00Z", "vmid": 100, "ctime": 1768435200, "format": "pbs-vm", "size": 34359738368, "content": "backup"},
+  {"volid": "pbs-main:backup/vm/100/2026-01-14T00:00:00Z", "vmid": 100, "ctime": 1768348800, "format": "pbs-vm", "size": 34359738368, "content": "backup"},
+  {"volid": "pbs-main:backup/vm/101/2026-01-12T12:00:00Z", "vmid": 101, "ctime": 1768219200, "format": "pbs-vm", "size": 68719476736, "content": "backup"},
+  {"volid": "pbs-main:backup/ct/200/2026-01-14T12:00:00Z", "vmid": 200, "ctime": 1768392000, "format": "pbs-ct", "size": 8589934592, "content": "backup"}
+]

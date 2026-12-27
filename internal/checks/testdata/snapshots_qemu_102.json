@@ -1,0 +1,6 @@
+[
+  {"name": "snapA", "snaptime": 1767614400, "description": ""},
+  {"name": "snapB", "snaptime": "1768219200", "parent": "snapA", "description": ""},
+  {"name": "autodaily260114", "snaptime": 1768392000, "parent": "snapB", "description": "cv4pve-autosnap"},
+  {"name": "current", "parent": "autodaily260114", "description": "You are here!"}
+]
