@@ -211,13 +211,14 @@ func TestQueryIsEncoded(t *testing.T) {
 func TestNewValidation(t *testing.T) {
 	base := apiclient.Options{BaseURL: "https://pve.example.com:8006", Scheme: "PVEAPIToken",
 		TokenID: tokenID, Separator: "=", Secret: secret}
+	insecurePinned := apiclient.TLSOptions{InsecureSkipVerify: true, Fingerprint: strings.Repeat("00", 32)}
 	cases := map[string]func(o *apiclient.Options){
 		"empty url":        func(o *apiclient.Options) { o.BaseURL = "" },
 		"ftp scheme":       func(o *apiclient.Options) { o.BaseURL = "ftp://pve.example.com" },
 		"credentials":      func(o *apiclient.Options) { o.BaseURL = "https://u:p@pve.example.com" },
 		"no secret":        func(o *apiclient.Options) { o.Secret = "" },
 		"newline secret":   func(o *apiclient.Options) { o.Secret = "a\nb" },
-		"insecure and pin": func(o *apiclient.Options) { o.TLS = apiclient.TLSOptions{InsecureSkipVerify: true, Fingerprint: strings.Repeat("00", 32)} },
+		"insecure and pin": func(o *apiclient.Options) { o.TLS = insecurePinned },
 		"bad fingerprint":  func(o *apiclient.Options) { o.TLS.Fingerprint = "abc" },
 	}
 	for name, mutate := range cases {

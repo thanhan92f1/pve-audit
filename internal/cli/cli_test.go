@@ -78,7 +78,10 @@ func TestRunJSONAgainstFakeServer(t *testing.T) {
 	if len(rep.Checks) != 2 || rep.Checks[0].ID != "backup-age" || rep.Checks[1].ID != "guest-agent" {
 		t.Fatalf("checks = %+v", rep.Checks)
 	}
-	if rep.Summary.Critical != 1 || rep.Summary.Warning != 3 {
+	// The CLI uses the real clock, so every fixture backup is far older
+	// than critical_after: 100, 101 and 200 are stale and 102 has none
+	// (4 critical); guest-agent adds 2 warnings.
+	if rep.Summary.Critical != 4 || rep.Summary.Warning != 2 {
 		t.Fatalf("summary = %+v", rep.Summary)
 	}
 	if strings.Contains(out+errOut, "s3cr3t") {
