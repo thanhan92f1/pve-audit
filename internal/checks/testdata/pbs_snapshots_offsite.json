@@ -1,0 +1,4 @@
+[
+  {"backup-type": "vm", "backup-id": "100", "backup-time": 1765022400, "size": 34359738368, "protected": true, "verification": {"state": "ok", "upid": "UPID:pbs2:00000100:00000200:00000001:69341AC0:verify:offsite\\x3avm-100:root@pam:"}},
+  {"backup-type": "vm", "backup-id": "101", "backup-time": 1767614400, "size": 68719476736, "verification": {"state": "ok", "upid": "UPID:pbs2:00000100:00000200:00000002:695BA7C0:verify:offsite\\x3avm-101:root@pam:"}}
+]

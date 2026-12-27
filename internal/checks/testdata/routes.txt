@@ -1,0 +1,23 @@
+# Proxmox VE API routes served by the fixture server: <target> <file>.
+# Targets are paths below /api2/json with an optional query string.
+/cluster/resources                                   cluster_resources.json
+/cluster/backup-info/not-backed-up                   not_backed_up.json
+/cluster/ha/resources                                ha_resources.json
+/nodes/pve1/storage/pbs-main/content?content=backup  backups_pve1_pbs-main.json
+/nodes/pve1/storage/local/content?content=backup     backups_pve1_local.json
+/nodes/pve2/storage/local/content?content=backup     backups_pve2_local.json
+/nodes/pve1/qemu/100/config                          config_qemu_100.json
+/nodes/pve1/qemu/100/snapshot                        snapshots_qemu_100.json
+/nodes/pve1/qemu/101/config                          config_qemu_101.json
+/nodes/pve1/qemu/101/snapshot                        snapshots_qemu_101.json
+/nodes/pve2/qemu/102/config                          config_qemu_102.json
+/nodes/pve2/qemu/102/snapshot                        snapshots_qemu_102.json
+/nodes/pve2/lxc/200/config                           config_lxc_200.json
+/nodes/pve2/lxc/200/snapshot                         snapshots_lxc_200.json
+/nodes/pve1/apt/update                               apt_update_pve1.json
+/nodes/pve2/apt/update                               apt_update_pve2.json
+/nodes/pve1/apt/repositories                         apt_repositories_pve1.json
+/nodes/pve2/apt/repositories                         apt_repositories_pve2.json
+/nodes/pve1/subscription                             subscription_pve1.json
+/nodes/pve1/certificates/info                        certificates_pve1.json
+/nodes/pve2/certificates/info                        certificates_pve2.json

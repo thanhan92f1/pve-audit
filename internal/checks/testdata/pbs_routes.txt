@@ -1,0 +1,5 @@
+# Proxmox Backup Server API routes served by the fixture server.
+/admin/datastore/main/groups        pbs_groups_main.json
+/admin/datastore/offsite/groups     pbs_groups_offsite.json
+/admin/datastore/main/snapshots     pbs_snapshots_main.json
+/admin/datastore/offsite/snapshots  pbs_snapshots_offsite.json

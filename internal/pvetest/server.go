@@ -121,3 +121,27 @@ func (s *Server) Fingerprint() string {
 	sum := sha256.Sum256(s.Certificate().Raw)
 	return hex.EncodeToString(sum[:])
 }
+
+// HandleManifest registers every route listed in a manifest file. Each
+// non-empty line that does not start with "#" holds a target and a JSON
+// file name, separated by whitespace; file names are relative to the
+// manifest's directory.
+func (s *Server) HandleManifest(manifest string) {
+	s.t.Helper()
+	data, err := os.ReadFile(filepath.Clean(manifest))
+	if err != nil {
+		s.t.Fatalf("pvetest: %v", err)
+	}
+	dir := filepath.Dir(manifest)
+	for n, line := range strings.Split(string(data), "\n") {
+		line = strings.TrimSpace(line)
+		if line == "" || strings.HasPrefix(line, "#") {
+			continue
+		}
+		fields := strings.Fields(line)
+		if len(fields) != 2 {
+			s.t.Fatalf("pvetest: %s:%d: want \"<target> <file>\"", manifest, n+1)
+		}
+		s.HandleFile(fields[0], filepath.Join(dir, fields[1]))
+	}
+}

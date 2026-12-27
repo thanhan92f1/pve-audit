@@ -1,0 +1,5 @@
+[
+  {"filename": "pve-root-ca.pem", "subject": "/CN=Proxmox Virtual Environment/OU=example/O=PVE Cluster Manager CA", "issuer": "/CN=Proxmox Virtual Environment/OU=example/O=PVE Cluster Manager CA", "notbefore": 1700000000, "notafter": 2015000000, "fingerprint": "AA:BB"},
+  {"filename": "pve-ssl.pem", "subject": "/OU=PVE Cluster Node/O=Proxmox Virtual Environment/CN=pve1.example.com", "notbefore": 1736942400, "notafter": 1770206400, "fingerprint": "CC:DD"},
+  {"filename": "pveproxy-ssl.pem", "subject": "/CN=pve1.example.com", "issuer": "/C=US/O=Example ACME CA/CN=R1", "notbefore": 1763208000, "notafter": 1768910400, "fingerprint": "EE:FF", "san": ["pve1.example.com"]}
+]

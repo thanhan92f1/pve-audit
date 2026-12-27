@@ -1,0 +1,7 @@
+[
+  {"backup-type": "vm", "backup-id": "100", "backup-time": 1768348800, "size": 34359738368, "verification": {"state": "ok", "upid": "UPID:pbs1:000004D2:00001A2B:00000005:69678540:verificationjob:main\\x3av-3fb1a2c8:root@pam:"}},
+  {"backup-type": "vm", "backup-id": "100", "backup-time": 1768435200, "size": 34359738368},
+  {"backup-type": "vm", "backup-id": "101", "backup-time": 1768219200, "size": 68719476736},
+  {"backup-type": "ct", "backup-id": "200", "backup-time": 1768392000, "size": 8589934592, "verification": {"state": "failed", "upid": "UPID:pbs1:000004D2:00001A2B:00000006:69678540:verificationjob:main\\x3av-3fb1a2c8:root@pam:"}},
+  {"backup-type": "vm", "backup-id": "555", "backup-time": 1760000000, "size": 1024}
+]

@@ -1,0 +1,4 @@
+[
+  {"backup-type": "vm", "backup-id": "100", "last-backup": 1765022400, "backup-count": 4, "owner": "sync@pbs"},
+  {"backup-type": "vm", "backup-id": "101", "last-backup": 1767614400, "backup-count": 2, "owner": "sync@pbs"}
+]
