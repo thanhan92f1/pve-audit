@@ -1,0 +1,19 @@
+# Build output
+/pve-audit
+/pve-audit.exe
+/dist/
+*.test
+*.out
+coverage.*
+
+# Local configuration and secrets
+/config.yaml
+/pve-audit.yaml
+*.token
+.env
+
+# Editors
+.idea/
+.vscode/
+*.swp
+.DS_Store
